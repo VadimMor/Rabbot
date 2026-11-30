@@ -2,7 +2,7 @@
 
 | Сервис | Образ | Порт на хосте | Профиль |
 |---|---|---|---|
-| PostgreSQL 17 | `postgres:17-alpine` | 5432 | — |
+| PostgreSQL 17 | `postgres:17-alpine` | 5433 | — |
 | Flyway (миграции, одноразовый) | `flyway/flyway:11` | — | — |
 | Redis | `redis:7.4-alpine` | 6379 | — |
 | Kafka 4 (KRaft) | `apache/kafka:4.0.0` | 29092 | — |
@@ -33,8 +33,8 @@ docker compose -f deploy/compose/docker-compose.yml logs kafka-init
 
 | Что | Строка подключения |
 |---|---|
-| Приложение | `jdbc:postgresql://localhost:5432/rabbot`, пользователь `rabbot_app` |
-| Миграции / IDE | `jdbc:postgresql://localhost:5432/rabbot`, пользователь `rabbot_migrator` |
+| Приложение | `jdbc:postgresql://localhost:5433/rabbot`, пользователь `rabbot_app` |
+| Миграции / IDE | `jdbc:postgresql://localhost:5433/rabbot`, пользователь `rabbot_migrator` |
 | Redis | `redis://:<REDIS_PASSWORD>@localhost:6379` |
 | Kafka с хоста | `localhost:29092` |
 | Kafka из контейнеров | `kafka:9092` |
