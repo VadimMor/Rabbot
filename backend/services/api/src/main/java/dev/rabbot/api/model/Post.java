@@ -132,7 +132,7 @@ public class Post {
             PostStatus.DRAFT, EnumSet.of(PostStatus.IN_REVIEW, PostStatus.ARCHIVED),
             PostStatus.IN_REVIEW, EnumSet.of(PostStatus.APPROVED, PostStatus.CHANGES_REQUESTED, PostStatus.ARCHIVED),
             PostStatus.CHANGES_REQUESTED, EnumSet.of(PostStatus.IN_REVIEW, PostStatus.ARCHIVED),
-            PostStatus.APPROVED, EnumSet.of(PostStatus.ARCHIVED),
+            PostStatus.APPROVED, EnumSet.of(PostStatus.SCHEDULED, PostStatus.ARCHIVED),
             PostStatus.PUBLISHED, EnumSet.of(PostStatus.ARCHIVED),
             PostStatus.PARTIALLY_PUBLISHED, EnumSet.of(PostStatus.ARCHIVED),
             PostStatus.FAILED, EnumSet.of(PostStatus.ARCHIVED)
@@ -231,6 +231,14 @@ public class Post {
                 .min(java.util.Comparator.comparingInt(PostVariant::getVariantNo));
     }
 
+    // Что публиковать в канал площадки: выбранный вариант с непустым текстом.
+    // Пусто — значит, для этой площадки пост не готов.
+    public java.util.Optional<PostVariant> publishableVariantOf(SocialPlatform platform) {
+        return variants.stream()
+                .filter(v -> v.getPlatform() == platform && v.isSelected() && !v.getBody().isBlank())
+                .findFirst();
+    }
+
     // ---------- жизненный цикл ----------
     // Отправить на ревью. Пустой пост ревьюеру не нужен:
     // должен быть хотя бы один выбранный вариант с текстом.
@@ -255,6 +263,10 @@ public class Post {
 
     public void archive() {
         moveTo(PostStatus.ARCHIVED);
+    }
+
+    public void schedule() {
+        moveTo(PostStatus.SCHEDULED);
     }
 
     // Единственное место, где меняется status: здесь проверяется таблица переходов.
