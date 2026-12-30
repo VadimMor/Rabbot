@@ -12,10 +12,8 @@
 # Java / Gradle
 # =============================================================
 # Кэш и результаты сборки Gradle.
+# .gradle/ (с точкой) — локальный кэш, не путать с gradle/ (папка wrapper).
 .gradle/
-gradle/
-gradlew
-gradlew.bat
 build/
 out/
 *.class
@@ -24,8 +22,8 @@ hs_err_pid*
 # Gradle сюда не пишет, это мусор IDE.
 backend/**/bin/
 
-# Gradle Wrapper (gradlew, gradlew.bat, gradle/wrapper/) теперь КОММИТИМ:
-# у всех и в CI одна версия Gradle, а ./gradlew работает без установленного Gradle.
+# Gradle Wrapper (gradlew, gradlew.bat, gradle/wrapper/) КОММИТИМ:
+# у всех и в CI одна версия Gradle, а .\gradlew работает без установленного Gradle.
 
 # =============================================================
 # Node / Vite / frontend

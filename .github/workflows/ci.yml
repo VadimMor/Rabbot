@@ -52,16 +52,15 @@ jobs:
       # Ставит Gradle нужной версии и кэширует зависимости между запусками.
       # Кэш пишет только main, остальные ветки его только читают —
       # так кэш не засоряется сборками экспериментальных веток.
-      - name: Set up Gradle 9.8.2
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: "9.8.2"
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       # build = компиляция + тесты + сборка jar.
       # Docker на ubuntu-latest уже есть, поэтому Testcontainers работает без настройки.
       - name: Build and test
-        run: gradle build --no-daemon --stacktrace
+        run: ./gradlew build --no-daemon --stacktrace
 
       # Короткая сводка по тестам прямо на странице запуска (вкладка Summary).
       - name: Test summary
