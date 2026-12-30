@@ -1,5 +1,7 @@
 package dev.rabbot.api.controller;
 
+import dev.rabbot.api.utils.BadRequestException;
+import dev.rabbot.api.utils.BadRequestException;
 import dev.rabbot.api.utils.ConflictException;
 import dev.rabbot.api.utils.NotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -47,5 +49,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Данные изменил кто-то другой. Обновите страницу и повторите.");
+    }
+
+    // Бессмысленный по содержанию запрос → 400.
+    @ExceptionHandler(BadRequestException.class)
+    public ProblemDetail handleBadRequest(BadRequestException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 }
