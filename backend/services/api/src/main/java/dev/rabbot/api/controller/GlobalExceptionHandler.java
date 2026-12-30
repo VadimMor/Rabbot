@@ -1,7 +1,6 @@
 package dev.rabbot.api.controller;
 
 import dev.rabbot.api.utils.BadRequestException;
-import dev.rabbot.api.utils.BadRequestException;
 import dev.rabbot.api.utils.ConflictException;
 import dev.rabbot.api.utils.NotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
