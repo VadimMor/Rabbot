@@ -19,3 +19,7 @@ project(":events").projectDir = file("libs/events")
 // Transactional outbox: запись событий в БД в той же транзакции, что и данные.
 include(":outbox")
 project(":outbox").projectDir = file("libs/outbox")
+
+// Публикация в соцсети: читает publish.due из Kafka и вызывает API площадок.
+include(":publisher")
+project(":publisher").projectDir = file("services/publisher")

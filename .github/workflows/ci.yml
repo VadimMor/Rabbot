@@ -96,3 +96,45 @@ jobs:
           path: backend/services/api/build/reports/tests/test
           retention-days: 14
           if-no-files-found: ignore
+
+            # Короткая сводка по тестам всех модулей (вкладка Summary).
+      # Модули ищутся по маске, поэтому новый сервис попадёт в сводку сам.
+      - name: Test summary
+        if: always()
+        run: |
+          {
+            echo "### Тесты"
+            echo
+            echo "| Модуль | Класс | Тестов | Упало | Ошибок | Пропущено |"
+            echo "|---|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          found=0
+          for f in services/*/build/test-results/test/TEST-*.xml libs/*/build/test-results/test/TEST-*.xml; do
+            # Если по маске ничего не нашлось, bash оставляет её как есть — пропускаем.
+            [ -f "$f" ] || continue
+            found=1
+            # services/publisher/build/... → publisher
+            module=$(echo "$f" | cut -d/ -f2)
+            head=$(grep -m1 '<testsuite ' "$f")
+            name=$(echo "$head"  | sed -E 's/.* name="([^"]*)".*/\1/' | sed 's/.*\.//')
+            tests=$(echo "$head" | sed -E 's/.* tests="([0-9]+)".*/\1/')
+            fail=$(echo "$head"  | sed -E 's/.* failures="([0-9]+)".*/\1/')
+            err=$(echo "$head"   | sed -E 's/.* errors="([0-9]+)".*/\1/')
+            skip=$(echo "$head"  | sed -E 's/.* skipped="([0-9]+)".*/\1/')
+            echo "| $module | $name | $tests | $fail | $err | $skip |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          if [ "$found" = 0 ]; then
+            echo "Тесты не запускались (ошибка раньше, см. лог сборки)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # HTML-отчёты тестов всех модулей — скачать из запуска, если что-то упало.
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: backend-test-reports
+          path: |
+            backend/services/*/build/reports/tests/test
+            backend/libs/*/build/reports/tests/test
+          retention-days: 14
+          if-no-files-found: ignore

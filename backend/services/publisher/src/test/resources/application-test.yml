@@ -1,0 +1,11 @@
+# Профиль "test": дополняет основной application.yml.
+# datasource подставит Testcontainers (@ServiceConnection).
+spring:
+  flyway:
+    enabled: true
+    # Тесты запускаются из backend/services/publisher,
+    # три уровня вверх — корень репозитория с db/migration.
+    locations: filesystem:../../../db/migration
+    schemas: core
+    default-schema: core
+    create-schemas: true

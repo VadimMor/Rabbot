@@ -1,0 +1,35 @@
+server:
+  # api = 8081, publisher = 8082. HTTP здесь только для /actuator/health.
+  port: 8082
+
+spring:
+  application:
+    name: publisher
+
+  # Publisher почти всё время ждёт ответа соцсетей (блокирующий IO).
+  # Виртуальные потоки делают тысячи таких ожиданий дешёвыми.
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    # Как в api: POSTGRES_PORT берётся из переменных окружения, а не из deploy/compose/.env.
+    # Значение по умолчанию 5433 совпадает с .env.example.
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/rabbot
+    # Та же роль приложения, что у api: только DML. Отдельные роли на сервис — вместе с Vault.
+    username: rabbot_app
+    password: ${RABBOT_APP_PASSWORD}
+    hikari:
+      # Запросы короткие, а в соцсети ходим вне транзакции. Большой пул не нужен.
+      maximum-pool-size: 10
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      # /actuator/health/liveness и /actuator/health/readiness — для проб Kubernetes.
+      probes:
+        enabled: true
